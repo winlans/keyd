@@ -1,5 +1,34 @@
 #include "keyd.h"
 
+int macro_parse_mousemove(const char *s, uint16_t *direction)
+{
+	if (!strcmp(s, "mousemoveup")) {
+		if (direction)
+			*direction = 0;
+		return 0;
+	}
+
+	if (!strcmp(s, "mousemovedown")) {
+		if (direction)
+			*direction = 1;
+		return 0;
+	}
+
+	if (!strcmp(s, "mousemoveleft")) {
+		if (direction)
+			*direction = 2;
+		return 0;
+	}
+
+	if (!strcmp(s, "mousemoveright")) {
+		if (direction)
+			*direction = 3;
+		return 0;
+	}
+
+	return -1;
+}
+
 /*
  * Parses expressions of the form: C-t hello enter.
  * Returns 0 on success. Mangles the input string.
@@ -22,9 +51,12 @@ int macro_parse(char *s, struct macro *macro)
 	macro->sz = 0;
 	for (tok = strtok(s, " "); tok; tok = strtok(NULL, " ")) {
 		uint8_t code, mods;
+		uint16_t direction;
 		size_t len = strlen(tok);
 
-		if (!parse_key_sequence(tok, &code, &mods)) {
+		if (!macro_parse_mousemove(tok, &direction)) {
+			ADD_ENTRY(MACRO_MOUSEMOVE, direction);
+		} else if (!parse_key_sequence(tok, &code, &mods)) {
 			ADD_ENTRY(MACRO_KEYSEQUENCE, (mods << 8) | code);
 		} else if (strchr(tok, '+')) {
 			char *saveptr;
@@ -83,6 +115,7 @@ int macro_parse(char *s, struct macro *macro)
 }
 
 long macro_execute(void (*output)(void *ctx, uint8_t, uint8_t),
+		   void (*mouse_move)(void *ctx, int, int),
 		   void *ctx,
 		   const struct macro *macro, size_t timeout)
 {
@@ -160,6 +193,24 @@ long macro_execute(void (*output)(void *ctx, uint8_t, uint8_t),
 		case MACRO_TIMEOUT:
 			usleep(ent->data * 1E3);
 			time += ent->data;
+			break;
+		case MACRO_MOUSEMOVE:
+			if (mouse_move) {
+				switch (ent->data) {
+				case 0:
+					mouse_move(ctx, 0, -10);
+					break;
+				case 1:
+					mouse_move(ctx, 0, 10);
+					break;
+				case 2:
+					mouse_move(ctx, -10, 0);
+					break;
+				case 3:
+					mouse_move(ctx, 10, 0);
+					break;
+				}
+			}
 			break;
 		}
 

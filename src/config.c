@@ -560,6 +560,7 @@ exit:
 int parse_macro_expression(const char *s, struct macro *macro)
 {
 	uint8_t code, mods;
+	uint16_t direction;
 
 	#define ADD_ENTRY(t, d) do { \
 		if (macro->sz >= ARRAY_SIZE(macro->entries)) { \
@@ -587,7 +588,9 @@ int parse_macro_expression(const char *s, struct macro *macro)
 		ptr[len-1] = 0;
 		ptr += 6;
 		str_escape(ptr);
-	} else if (parse_key_sequence(ptr, &code, &mods) && utf8_strlen(ptr) != 1) {
+	} else if (macro_parse_mousemove(ptr, &direction)
+		   && parse_key_sequence(ptr, &code, &mods)
+		   && utf8_strlen(ptr) != 1) {
 		err("Invalid macro");
 		return -1;
 	}
@@ -1131,4 +1134,3 @@ int config_add_entry(struct config *config, const char *exp)
 
 	return set_layer_entry(config, layer, keyname, &d);
 }
-

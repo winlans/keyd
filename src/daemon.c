@@ -78,6 +78,16 @@ static void send_key_macro_wrapper(void *ctx, uint8_t code, uint8_t state)
 	send_key(code, state);
 }
 
+static void mouse_move_macro_wrapper(void *ctx, int x, int y)
+{
+	vkbd_mouse_move(vkbd, x, y);
+}
+
+static void mouse_move(int x, int y)
+{
+	vkbd_mouse_move(vkbd, x, y);
+}
+
 static void add_listener(int con)
 {
 	struct timeval tv;
@@ -212,6 +222,7 @@ static void load_configs(void)
 			if (config_parse(&ent->config, path) >= 0) {
 				struct output output = {
 					.send_key = send_key,
+					.mouse_move = mouse_move,
 					.on_layer_change = on_layer_change,
 				};
 				ent->kbd = new_keyboard(&ent->config, &output);
@@ -428,7 +439,7 @@ static void handle_client(int con)
 			return;
 		}
 
-		macro_execute(send_key_macro_wrapper, NULL, &macro, msg.timeout);
+		macro_execute(send_key_macro_wrapper, mouse_move_macro_wrapper, NULL, &macro, msg.timeout);
 		send_success(con);
 
 		break;

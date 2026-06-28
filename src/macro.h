@@ -10,7 +10,8 @@ struct macro_entry {
 		MACRO_HOLD,
 		MACRO_RELEASE,
 		MACRO_UNICODE,
-		MACRO_TIMEOUT
+		MACRO_TIMEOUT,
+		MACRO_MOUSEMOVE
 	} type;
 
 	uint16_t data;
@@ -28,9 +29,11 @@ struct macro {
 
 
 long macro_execute(void (*output)(void *, uint8_t, uint8_t),
+		   void (*mouse_move)(void *, int, int),
 		   void *ctx,
 		   const struct macro *macro,
 		   size_t timeout);
 
+int macro_parse_mousemove(const char *s, uint16_t *direction);
 int macro_parse(char *s, struct macro *macro);
 #endif

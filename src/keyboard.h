@@ -32,6 +32,7 @@ struct key_event {
 
 struct output {
 	void (*send_key) (uint8_t code, uint8_t state);
+	void (*mouse_move) (int x, int y);
 	void (*on_layer_change) (const struct keyboard *kbd, const struct layer *layer, uint8_t active);
 };
 
